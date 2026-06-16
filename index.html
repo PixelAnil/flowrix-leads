@@ -564,11 +564,33 @@
             const { error } = await supaClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
             if (error) { authMessage.innerText = error.message; authMessage.classList.remove('hidden'); } else { alert("📩 Şifre sıfırlama bağlantısı gönderildi!"); }
         }
+        
         async function signUpUser() {
-            const email = document.getElementById('authEmail').value; const password = document.getElementById('authPassword').value; authMessage.classList.add('hidden');
-            const { error } = await supaClient.auth.signUp({ email, password });
-            if (error) { authMessage.innerText = error.message; authMessage.classList.remove('hidden'); } else { alert("Kayıt başarılı! 50 Kredi tanımlandı."); closeAuthModal(); checkSession(); }
+            const email = document.getElementById('authEmail').value; 
+            const password = document.getElementById('authPassword').value; 
+            authMessage.classList.add('hidden');
+            
+            // Yükleniyor durumu ekliyoruz
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "Bekleyin...";
+            btn.disabled = true;
+
+            const { data, error } = await supaClient.auth.signUp({ email, password });
+            
+            btn.innerText = originalText;
+            btn.disabled = false;
+
+            if (error) { 
+                authMessage.innerText = error.message; 
+                authMessage.classList.remove('hidden'); 
+            } else { 
+                // Artık "Kayıt başarılı! 50 Kredi tanımlandı" yerine onay uyarısı veriyoruz
+                alert("🎁 Kayıt başarılı! 50 kredinizi kullanmaya başlamak için lütfen e-posta kutunuza (veya spam klasörüne) gidin ve hesabınızı onaylayın."); 
+                closeAuthModal(); 
+            }
         }
+
         async function signInUser() {
             const email = document.getElementById('authEmail').value; const password = document.getElementById('authPassword').value; authMessage.classList.add('hidden');
             const { error } = await supaClient.auth.signInWithPassword({ email, password });
