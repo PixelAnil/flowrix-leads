@@ -565,30 +565,41 @@
             if (error) { authMessage.innerText = error.message; authMessage.classList.remove('hidden'); } else { alert("📩 Şifre sıfırlama bağlantısı gönderildi!"); }
         }
         
-        async function signUpUser() {
-            const email = document.getElementById('authEmail').value; 
-            const password = document.getElementById('authPassword').value; 
-            authMessage.classList.add('hidden');
-            
-            // Yükleniyor durumu ekliyoruz
-            const btn = event.target;
-            const originalText = btn.innerText;
-            btn.innerText = "Bekleyin...";
-            btn.disabled = true;
+       async function signUpUser() {
+    const email = document.getElementById('authEmail').value; 
+    const password = document.getElementById('authPassword').value; 
+    
+    const authMessage = document.getElementById('authMessage');
+    authMessage.classList.remove('hidden', 'text-red-400', 'text-green-400');
+    authMessage.classList.add('hidden'); // İşlem başlarken mesajı gizle
+    
+    // Yükleniyor durumu
+    const btn = document.querySelector('button[onclick="signUpUser()"]');
+    const originalText = btn.innerText;
+    btn.innerText = "Bekleyin...";
+    btn.disabled = true;
 
-            const { data, error } = await supaClient.auth.signUp({ email, password });
-            
-            btn.innerText = originalText;
-            btn.disabled = false;
+    const { data, error } = await supaClient.auth.signUp({ email, password });
+    
+    btn.innerText = originalText;
+    btn.disabled = false;
 
-            if (error) { 
-                authMessage.innerText = error.message; 
-                authMessage.classList.remove('hidden'); 
-            } else { 
-                // Artık "Kayıt başarılı! 50 Kredi tanımlandı" yerine onay uyarısı veriyoruz
-                alert("🎁 Kayıt başarılı! 50 kredinizi kullanmaya başlamak için lütfen e-posta kutunuza (veya spam klasörüne) gidin ve hesabınızı onaylayın."); 
-                closeAuthModal(); 
-            }
+    if (error) { 
+        authMessage.innerText = error.message; 
+        authMessage.classList.add('text-red-400'); // Hata ise kırmızı yaz
+        authMessage.classList.remove('hidden'); 
+    } else { 
+        // Alert yerine direkt kutunun içine şık bir yeşil mesaj yazdırıyoruz
+        authMessage.innerText = "🎁 Kayıt başarılı! Lütfen e-posta kutunuza (veya spam klasörüne) gidip hesabınızı onaylayın."; 
+        authMessage.classList.add('text-green-400'); // Başarılı ise yeşil yaz
+        authMessage.classList.remove('hidden'); 
+        
+        // Kullanıcı mesajı rahatça okusun diye pencereyi 4 saniye sonra otomatik kapatıyoruz
+        setTimeout(() => {
+            closeAuthModal();
+        }, 4000);
+    }
+}
         }
 
         async function signInUser() {
